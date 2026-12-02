@@ -45,7 +45,15 @@ class AuthInterceptor extends QueuedInterceptor {
       return;
     }
 
-    final newToken = await _refresh();
+    String? newToken;
+    try {
+      // Belt and suspenders: a refresh that never settles must degrade to
+      // the original 401 — never hang the request (and every request queued
+      // behind it) forever.
+      newToken = await _refresh().timeout(const Duration(seconds: 10));
+    } catch (_) {
+      newToken = null;
+    }
 
     if (newToken == null || newToken.isEmpty) {
       // Refresh failed → session is dead, propagate the original 401.
@@ -77,7 +85,16 @@ Future<String?> performRefresh({
     return null;
   }
   try {
-    final res = await dio.post<Map<String, dynamic>>(
+    // A bare client WITHOUT this Dio's interceptor queues: this call runs
+    // while the AuthInterceptor's error queue is busy handling the original
+    // 401, so a failure routed through the queued interceptor would enqueue
+    // behind the very callback awaiting it — a deadlock that hangs the
+    // original request forever (and it never times out: the response
+    // already arrived, only its error handling is stuck).
+    // The transport (httpClientAdapter) is inherited — only the
+    // interceptors are dropped.
+    final bare = Dio(dio.options)..httpClientAdapter = dio.httpClientAdapter;
+    final res = await bare.post<Map<String, dynamic>>(
       ApiEndpoints.refresh,
       data: {'refreshToken': refreshToken},
       options: Options(headers: {'Authorization': null}),
