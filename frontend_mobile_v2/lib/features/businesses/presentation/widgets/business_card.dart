@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import '../../../../core/prefs/prefs_providers.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/widgets/app_card.dart';
+import '../../../../core/widgets/category_glyph.dart';
 import '../../../../core/utils/category_icons.dart';
 import '../../domain/entities/business.dart';
 
@@ -224,8 +225,8 @@ class BusinessCard extends ConsumerWidget {
         ),
       ),
       child: Center(
-        child: Icon(
-          categoryIcon(business.category.icon),
+        child: CategoryGlyph(
+          name: business.category.icon,
           color: Colors.white.withValues(alpha: 0.6),
           size: 48,
         ),

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/utils/category_icons.dart';
+import '../../../../core/widgets/category_glyph.dart';
 import '../../domain/entities/category.dart';
 
 class CategoryTile extends StatelessWidget {
@@ -43,7 +44,7 @@ class CategoryTile extends StatelessWidget {
                   borderRadius: BorderRadius.circular(14),
                   border: Border.all(color: color.withValues(alpha: 0.3)),
                 ),
-                child: Icon(categoryIcon(category.icon), color: color, size: 26),
+                child: CategoryGlyph(name: category.icon, color: color, size: 26),
               ),
               const SizedBox(width: 14),
 

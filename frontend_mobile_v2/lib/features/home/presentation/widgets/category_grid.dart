@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../../../core/prefs/prefs_providers.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/utils/category_icons.dart';
+import '../../../../core/widgets/category_glyph.dart';
 import '../../../../core/widgets/reveal_list.dart';
 import '../../../catalog/domain/entities/category.dart';
 
@@ -121,5 +122,5 @@ class _CategoryCard extends StatelessWidget {
   }
 
   Widget _buildIcon(Color color) =>
-      Icon(categoryIcon(category.icon), color: color, size: 28);
+      CategoryGlyph(name: category.icon, color: color, size: 28);
 }

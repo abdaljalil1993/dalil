@@ -11,6 +11,7 @@ import '../../../../core/router/app_router.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/utils/category_icons.dart';
 import '../../../../core/widgets/access_guard.dart';
+import '../../../../core/widgets/category_glyph.dart';
 import '../../../../core/widgets/dalilak_app_bar.dart';
 import '../../../../core/widgets/reveal_list.dart';
 import '../../../../core/widgets/skeletons.dart';
@@ -258,11 +259,9 @@ class _SuggestionChip extends StatelessWidget {
     final isCategory = item.kind != SuggestionKind.business;
 
     return ActionChip(
-      avatar: Icon(
-        isCategory ? categoryIcon(item.icon) : Icons.storefront_outlined,
-        size: 16,
-        color: color,
-      ),
+      avatar: isCategory
+          ? CategoryGlyph(name: item.icon, color: color, size: 16)
+          : Icon(Icons.storefront_outlined, size: 16, color: color),
       label: Text(item.name),
       backgroundColor: color.withValues(alpha: 0.08),
       onPressed: () {
