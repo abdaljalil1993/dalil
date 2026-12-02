@@ -29,7 +29,7 @@ class CategoryGrid extends ConsumerWidget {
         crossAxisCount: 4,
         mainAxisSpacing: 16,
         crossAxisSpacing: 16,
-        childAspectRatio: 0.85,
+        childAspectRatio: 0.78,
       ),
       itemCount: displayCategories.length,
       itemBuilder: (context, index) => _CategoryCard(
@@ -66,33 +66,41 @@ class _CategoryCard extends StatelessWidget {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Container(
-                width: 60,
-                height: 60,
-                decoration: BoxDecoration(
-                  // Tinted gradient tile derived from the category color.
-                  gradient: LinearGradient(
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                    colors: [
-                      categoryColor.withValues(alpha: 0.18),
-                      categoryColor.withValues(alpha: 0.07),
-                    ],
-                  ),
-                  borderRadius: BorderRadius.circular(18),
-                  border: Border.all(
-                    color: categoryColor.withValues(alpha: 0.3),
-                  ),
-                  boxShadow: [
-                    BoxShadow(
-                      color: categoryColor.withValues(alpha: 0.12),
-                      blurRadius: 10,
-                      offset: const Offset(0, 4),
+              Flexible(
+                // Shrinkable instead of fixed 60×60: the cell can never be
+                // exceeded again (was: BOTTOM OVERFLOWED by 1.2px).
+                child: ConstrainedBox(
+                  constraints:
+                      const BoxConstraints(maxWidth: 60, maxHeight: 60),
+                  child: Container(
+                    width: 60,
+                    height: 60,
+                    decoration: BoxDecoration(
+                      // Tinted gradient tile derived from the category color.
+                      gradient: LinearGradient(
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
+                        colors: [
+                          categoryColor.withValues(alpha: 0.18),
+                          categoryColor.withValues(alpha: 0.07),
+                        ],
+                      ),
+                      borderRadius: BorderRadius.circular(18),
+                      border: Border.all(
+                        color: categoryColor.withValues(alpha: 0.3),
+                      ),
+                      boxShadow: [
+                        BoxShadow(
+                          color: categoryColor.withValues(alpha: 0.12),
+                          blurRadius: 10,
+                          offset: const Offset(0, 4),
+                        ),
+                      ],
                     ),
-                  ],
-                ),
-                child: Center(
-                  child: _buildIcon(categoryColor),
+                    child: Center(
+                      child: _buildIcon(categoryColor),
+                    ),
+                  ),
                 ),
               ),
               const SizedBox(height: 8),

@@ -168,10 +168,24 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       // Splash is only a bootstrap screen — hand over to the shell.
       if (location == AppRoutes.splash) return AppRoutes.home;
 
+      // Signed in (login/register/OTP/forgot) → home. `refreshListenable: session`
+      // re-runs this the moment `setAuth` notifies, so the redirect is
+      // automatic from every sign-in entry point (search gate, drawer, …).
+      if (session.isAuthenticated && _isAuthScreen(location)) {
+        return AppRoutes.home;
+      }
+
       return null;
     },
   );
 });
+
+/// Sign-in surfaces — a session must never linger on one of these.
+bool _isAuthScreen(String location) =>
+    location == AppRoutes.login ||
+    location == AppRoutes.register ||
+    location == AppRoutes.otpLogin ||
+    location == AppRoutes.forgotPassword;
 
 /// Helper for widgets that need to know if a feature is visible.
 bool isFeatureOn(WidgetRef ref, String key) =>

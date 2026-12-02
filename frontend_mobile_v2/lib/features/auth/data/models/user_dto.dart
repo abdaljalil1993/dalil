@@ -13,7 +13,7 @@ class UserDto {
   });
 
   factory UserDto.fromJson(Map<String, dynamic> json) => UserDto(
-        id: (json['id'] as num?)?.toInt() ?? 0,
+        id: json['id']?.toString() ?? '',
         firstName: (json['firstName'] ?? '').toString(),
         lastName: (json['lastName'] ?? '').toString(),
         email: json['email'] as String?,
@@ -23,10 +23,12 @@ class UserDto {
         avatarUrl: (json['avatarUrl'] ?? json['avatar']) as String?,
         isVerified: json['isVerified'] == true ||
             json['emailVerified'] == true ||
-            json['phoneVerified'] == true,
+            json['phoneVerified'] == true ||
+            json['isEmailVerified'] == true ||
+            json['isPhoneVerified'] == true,
       );
 
-  final int id;
+  final String id;
   final String firstName;
   final String lastName;
   final String? email;

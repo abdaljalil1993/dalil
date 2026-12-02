@@ -12,7 +12,8 @@ class User {
     this.isVerified = false,
   });
 
-  final int id;
+  /// UUID string — the API's `/users/{id}` routes take a string id.
+  final String id;
   final String firstName;
   final String lastName;
   final String? email;

@@ -19,7 +19,7 @@ void main() {
   const authResult = AuthResult(
     accessToken: 'access',
     refreshToken: 'refresh',
-    user: User(id: 1, firstName: 'أبو', lastName: 'قاسم', role: 'user'),
+    user: User(id: 'u-1', firstName: 'أبو', lastName: 'قاسم', role: 'user'),
   );
 
   setUp(() {

@@ -22,7 +22,7 @@ extension AuthResultMapper on AuthResultDto {
   AuthResult toEntity() => AuthResult(
         accessToken: accessToken,
         refreshToken: refreshToken,
-        user: (user ?? const UserDto(id: 0, firstName: '', lastName: ''))
+        user: (user ?? const UserDto(id: '', firstName: '', lastName: ''))
             .toEntity(),
       );
 }
