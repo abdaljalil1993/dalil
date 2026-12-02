@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:share_plus/share_plus.dart';
 
+import '../../features/catalog/catalog.dart';
 import '../di/providers.dart';
 import '../router/app_router.dart';
 import '../theme/app_theme.dart';
@@ -131,14 +132,18 @@ class AppDrawer extends ConsumerWidget {
             icon: Icons.public_rounded,
             label: 'تغيير البلد',
             trailing: const Icon(Icons.chevron_left_rounded), // RTL: "more"
-            onTap: () => todo('قريباً'),
+            // Not "قريباً": Syria is the only country in the directory
+            // today — this states the present, not a future feature.
+            onTap: () => todo('سوريا هي البلد الوحيد المتاح حالياً'),
           ),
           _DrawerItem(
             icon: Icons.location_on_outlined,
             label: 'تغيير المدينة',
             trailing: const Icon(Icons.chevron_left_rounded),
-            // TODO: city selector (home app bar has the same TODO).
-            onTap: () => todo('قريباً'),
+            onTap: () {
+              close();
+              showCityPicker(context);
+            },
           ),
           const SizedBox(height: 24),
         ],

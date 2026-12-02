@@ -3,13 +3,16 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../core/error/failures.dart';
+import '../../../../core/prefs/prefs_providers.dart';
 import '../../../../core/router/app_router.dart';
+import '../../../../core/theme/app_motion.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/widgets/dalilak_app_bar.dart';
 import '../../../../core/widgets/section_header.dart';
 import '../../../../core/widgets/scroll_reveal.dart';
 import '../../../../core/widgets/skeletons.dart';
 import '../../../../core/widgets/status_views.dart';
+import '../../../catalog/catalog.dart';
 import '../../domain/entities/home_feed.dart';
 import '../../providers/home_providers.dart';
 import '../widgets/ad_carousel.dart';
@@ -35,13 +38,7 @@ class HomeScreen extends ConsumerWidget {
             icon: const Icon(Icons.notifications_none_rounded),
             tooltip: 'الإشعارات',
           ),
-          IconButton(
-            onPressed: () {
-              // TODO: Open city selector
-            },
-            icon: const Icon(Icons.location_on_outlined),
-            tooltip: 'اختر المدينة',
-          ),
+          const _CityButton(),
         ],
       ),
       body: AnimatedSwitcher(
@@ -271,6 +268,68 @@ class _StatItem extends StatelessWidget {
           ),
         ),
       ],
+    );
+  }
+}
+
+/// Shows the city everything is scoped to («كل سوريا» when none is
+/// chosen) and opens the picker on tap. The label fills in as soon as
+/// `citiesProvider` resolves; until then it degrades to the icon.
+class _CityButton extends ConsumerWidget {
+  const _CityButton();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final cityId = ref.watch(defaultCityIdProvider);
+    final cities = ref.watch(citiesProvider).valueOrNull;
+    final locale = ref.watch(localeProvider).languageCode;
+
+    String? name;
+    if (cityId == null) {
+      name = 'كل سوريا';
+    } else if (cities != null) {
+      for (final city in cities) {
+        if (city.id == cityId) {
+          name = city.localizedName(locale);
+          break;
+        }
+      }
+    }
+
+    return Tooltip(
+      message: 'اختر المدينة',
+      child: Pressable(
+        onTap: () => showCityPicker(context),
+        borderRadius: BorderRadius.circular(20),
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+          decoration: BoxDecoration(
+            color: Colors.white.withValues(alpha: 0.15),
+            borderRadius: BorderRadius.circular(20),
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Icon(Icons.location_on_outlined, size: 18),
+              if (name != null) ...[
+                const SizedBox(width: 4),
+                ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 90),
+                  child: Text(
+                    name,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: Theme.of(context).textTheme.labelMedium?.copyWith(
+                          color: Colors.white,
+                          fontWeight: FontWeight.w600,
+                        ),
+                  ),
+                ),
+              ],
+            ],
+          ),
+        ),
+      ),
     );
   }
 }
