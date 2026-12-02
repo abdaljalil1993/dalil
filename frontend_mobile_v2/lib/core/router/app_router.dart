@@ -5,6 +5,8 @@ import 'package:go_router/go_router.dart';
 import '../../features/account/presentation/pages/account_screen.dart';
 import '../../features/auth/presentation/pages/forgot_password_screen.dart';
 import '../../features/businesses/presentation/pages/business_details_screen.dart';
+import '../../features/businesses/presentation/pages/add_business_screen.dart';
+import '../../features/businesses/presentation/pages/admin_review_screen.dart';
 import '../../features/auth/presentation/pages/login_screen.dart';
 import '../../features/auth/presentation/pages/otp_login_screen.dart';
 import '../../features/auth/presentation/pages/register_screen.dart';
@@ -38,6 +40,8 @@ class AppRoutes {
   static const favorites = '/favorites';
   static const account = '/account';
   static const notifications = '/notifications';
+  static const addBusiness = '/businesses/new';
+  static const adminBusinesses = '/admin/businesses';
 
   // v2.1 quick services
   static const offers = '/offers';
@@ -148,6 +152,18 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       ),
 
       // ── Full-screen pages (root navigator → cover the shell) ──
+      // Static path BEFORE `:slug` — otherwise "new" is read as a slug.
+      goAppRoute(
+        path: AppRoutes.addBusiness,
+        parentNavigatorKey: rootNavigatorKey,
+        builder: (context, state) => const AddBusinessScreen(),
+      ),
+      // Admin moderation — the global redirect below bounces non-admins.
+      goAppRoute(
+        path: AppRoutes.adminBusinesses,
+        parentNavigatorKey: rootNavigatorKey,
+        builder: (context, state) => const AdminReviewScreen(),
+      ),
       goAppRoute(
         path: '/businesses/:slug',
         parentNavigatorKey: rootNavigatorKey,
@@ -175,6 +191,12 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         return AppRoutes.home;
       }
 
+      // Admin-only area: everyone else goes home. The server still
+      // answers 403 on its own — this just avoids a dead-end screen.
+      if (_isAdminScreen(location) && !session.isAdmin) {
+        return AppRoutes.home;
+      }
+
       return null;
     },
   );
@@ -186,6 +208,9 @@ bool _isAuthScreen(String location) =>
     location == AppRoutes.register ||
     location == AppRoutes.otpLogin ||
     location == AppRoutes.forgotPassword;
+
+/// Admin-only routes — `session.isAdmin` gates them at the router.
+bool _isAdminScreen(String location) => location.startsWith('/admin');
 
 /// Helper for widgets that need to know if a feature is visible.
 bool isFeatureOn(WidgetRef ref, String key) =>

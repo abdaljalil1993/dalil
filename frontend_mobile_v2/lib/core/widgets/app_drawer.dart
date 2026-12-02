@@ -5,6 +5,7 @@ import 'package:share_plus/share_plus.dart';
 
 import '../../features/catalog/catalog.dart';
 import '../di/providers.dart';
+import 'access_guard.dart';
 import '../router/app_router.dart';
 import '../theme/app_theme.dart';
 
@@ -87,6 +88,31 @@ class AppDrawer extends ConsumerWidget {
           const Divider(indent: 20, endIndent: 20, height: 32),
 
           // ── Secondary ──
+          _DrawerItem(
+            icon: Icons.add_business_rounded,
+            label: 'أضف نشاطك',
+            trailing: const Icon(Icons.chevron_left_rounded),
+            onTap: () {
+              close();
+              // Members go straight in; guests get the sign-in sheet
+              // first, then the screen opens (handoff rule #1).
+              AccessGuard.of(context, ref,
+                  action: () async => context.push(AppRoutes.addBusiness));
+            },
+          ),
+          // Admin-only: moderation queue. `session` is watched above, so
+          // this line appears the moment an admin signs in (and vanishes
+          // for everyone else — the router redirect guards the route too).
+          if (session.isAdmin)
+            _DrawerItem(
+              icon: Icons.fact_check_outlined,
+              label: 'مراجعة الأنشطة',
+              trailing: const Icon(Icons.chevron_left_rounded),
+              onTap: () {
+                close();
+                context.push(AppRoutes.adminBusinesses);
+              },
+            ),
           _DrawerItem(
             icon: Icons.notifications_none_rounded,
             label: 'الإشعارات',

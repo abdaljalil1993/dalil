@@ -1,4 +1,5 @@
 import '../../../../core/network/api_client.dart';
+import '../../../../core/network/api_envelope.dart';
 import '../../../../core/constants/api_endpoints.dart';
 import '../models/business_dto.dart';
 
@@ -102,6 +103,89 @@ class BusinessRemoteDataSource {
           .whereType<Map<String, dynamic>>()
           .map((json) => BusinessDto.fromJson(json))
           .toList(),
+      onFailure: (failure) => throw failure, // keep the typed Failure
+    );
+  }
+
+  /// `POST /businesses` — submit for review. The server answers 422 with
+  /// `errors[]`; the typed [Failure] (with `fieldErrors`) is rethrown so
+  /// the form can bind each message to its field (handoff rule #4).
+  Future<void> createBusiness({
+    required String name,
+    required int categoryId,
+    required int cityId,
+    int? subCategoryId,
+    String? nameEn,
+    String? shortDescription,
+    String? address,
+    String? district,
+    String? phone,
+    String? whatsapp,
+    String? website,
+    String? email,
+    int? priceRange,
+    required bool isOwner,
+  }) async {
+    final body = <String, dynamic>{
+      'name': name,
+      'categoryId': categoryId,
+      'cityId': cityId,
+      'isOwner': isOwner,
+      if (subCategoryId != null) 'subCategoryId': subCategoryId,
+      if (nameEn != null) 'nameEn': nameEn,
+      if (shortDescription != null) 'shortDescription': shortDescription,
+      if (address != null) 'address': address,
+      if (district != null) 'district': district,
+      if (phone != null) 'phone': phone,
+      if (whatsapp != null) 'whatsapp': whatsapp,
+      if (website != null) 'website': website,
+      if (email != null) 'email': email,
+      if (priceRange != null) 'priceRange': priceRange,
+    };
+
+    final result = await _api.post<void>(ApiEndpoints.businesses, body: body);
+    result.when(
+      success: (_) {},
+      onFailure: (failure) => throw failure, // keep the typed Failure
+    );
+  }
+
+  /// `GET /businesses/admin/all` — moderation queue. Uses [getPaged] so
+  /// `meta.total` / `meta.hasNext` survive (admin access is enforced
+  /// server-side; a non-admin token gets 403 + typed Failure).
+  Future<Paged<BusinessDto>> adminListBusinesses({
+    required String status,
+    int page = 1,
+    int limit = 50,
+  }) async {
+    final result = await _api.getPaged<BusinessDto>(
+      ApiEndpoints.businessesAdminAll,
+      query: {'status': status, 'page': page, 'limit': limit},
+      parse: (raw) => BusinessDto.fromJson(raw as Map<String, dynamic>),
+    );
+
+    return result.when(
+      success: (paged) => paged,
+      onFailure: (failure) => throw failure, // keep the typed Failure
+    );
+  }
+
+  /// `PATCH /businesses/{id}/status` — the audited moderation write.
+  Future<void> setBusinessStatus({
+    required String id,
+    required String status,
+    String? adminNote,
+  }) async {
+    final result = await _api.patch<void>(
+      ApiEndpoints.businessStatus(id),
+      body: {
+        'status': status,
+        if (adminNote != null) 'adminNote': adminNote,
+      },
+    );
+
+    result.when(
+      success: (_) {},
       onFailure: (failure) => throw failure, // keep the typed Failure
     );
   }

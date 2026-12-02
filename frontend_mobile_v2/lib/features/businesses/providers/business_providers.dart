@@ -1,7 +1,10 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/di/providers.dart';
 import '../domain/entities/business.dart';
+import '../domain/entities/paged_result.dart';
 import '../domain/repositories/business_repository.dart';
+import '../domain/usecases/create_business_usecase.dart';
+import '../domain/usecases/set_business_status_usecase.dart';
 import '../data/datasources/business_remote_data_source.dart';
 import '../data/repositories/business_repository_impl.dart';
 
@@ -13,6 +16,30 @@ final businessRemoteDataSourceProvider = Provider<BusinessRemoteDataSource>((ref
 // Repository provider
 final businessRepositoryProvider = Provider<BusinessRepository>((ref) {
   return BusinessRepositoryImpl(ref.watch(businessRemoteDataSourceProvider));
+});
+
+// Sensitive write → UseCase (decision matrix §5)
+final createBusinessUseCaseProvider = Provider<CreateBusinessUseCase>((ref) {
+  return CreateBusinessUseCase(ref.watch(businessRepositoryProvider));
+});
+
+final setBusinessStatusUseCaseProvider = Provider<SetBusinessStatusUseCase>(
+  (ref) => SetBusinessStatusUseCase(ref.watch(businessRepositoryProvider)),
+);
+
+/// Admin moderation list — one entry per status tab. `autoDispose` so a
+/// closed review screen doesn't hold the payload; actions invalidate
+/// their tab to refetch (event-driven, never during build).
+final adminBusinessesProvider = FutureProvider.autoDispose
+    .family<PagedResult<Business>, String>((ref, status) async {
+  final result =
+      await ref.watch(businessRepositoryProvider).adminListBusinesses(
+            status: status,
+          );
+  return result.when(
+    success: (paged) => paged,
+    onFailure: (failure) => throw failure, // keeps the typed Failure
+  );
 });
 
 // Businesses by category provider (with filters)

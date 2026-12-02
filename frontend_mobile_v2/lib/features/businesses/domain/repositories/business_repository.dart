@@ -1,5 +1,6 @@
 import '../../../../core/error/result.dart';
 import '../entities/business.dart';
+import '../entities/paged_result.dart';
 
 abstract class BusinessRepository {
   Future<Result<List<Business>>> getBusinessesByCategory({
@@ -24,4 +25,39 @@ abstract class BusinessRepository {
   });
 
   Future<Result<List<Business>>> getFeaturedBusinesses(int cityId);
+
+  /// Submit a new business for review (`POST /businesses`).
+  /// `isOwner: true` links it to the submitter; `false` makes it a
+  /// suggestion. Empty strings are normalized to null upstream.
+  Future<Result<void>> createBusiness({
+    required String name,
+    required int categoryId,
+    required int cityId,
+    int? subCategoryId,
+    String? nameEn,
+    String? shortDescription,
+    String? address,
+    String? district,
+    String? phone,
+    String? whatsapp,
+    String? website,
+    String? email,
+    int? priceRange,
+    required bool isOwner,
+  });
+
+  /// Admin moderation list (`GET /businesses/admin/all`).
+  /// `status`: `pending` | `approved` | `rejected` | `suspended` | `all`.
+  Future<Result<PagedResult<Business>>> adminListBusinesses({
+    required String status,
+    int page = 1,
+    int limit = 50,
+  });
+
+  /// Approve / reject / suspend (`PATCH /businesses/{id}/status`).
+  Future<Result<void>> setBusinessStatus({
+    required String id,
+    required String status,
+    String? adminNote,
+  });
 }
