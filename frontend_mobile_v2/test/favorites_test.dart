@@ -1,14 +1,55 @@
+import 'dart:async';
+
+import 'package:dalilak_mobile/core/di/providers.dart';
 import 'package:dalilak_mobile/core/error/failures.dart';
+import 'package:dalilak_mobile/core/error/result.dart';
 import 'package:dalilak_mobile/core/network/api_envelope.dart';
+import 'package:dalilak_mobile/core/session/auth_session.dart';
+import 'package:dalilak_mobile/core/storage/token_storage.dart';
 import 'package:dalilak_mobile/features/businesses/data/models/business_dto.dart';
+import 'package:dalilak_mobile/features/businesses/domain/entities/business.dart';
+import 'package:dalilak_mobile/features/businesses/domain/entities/paged_result.dart';
 import 'package:dalilak_mobile/features/favorites/data/datasources/favorite_remote_data_source.dart';
 import 'package:dalilak_mobile/features/favorites/data/models/favorite_dto.dart';
 import 'package:dalilak_mobile/features/favorites/data/repositories/favorite_repository_impl.dart';
+import 'package:dalilak_mobile/features/favorites/favorites.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 
 class _MockFavoriteDataSource extends Mock
     implements FavoriteRemoteDataSource {}
+
+class _MockTokenStorage extends Mock implements TokenStorage {}
+
+/// Toggle-only fake: the widget tests care about UI state, not IO.
+class _FakeFavoriteRepository implements FavoriteRepository {
+  _FakeFavoriteRepository({this.fail = false});
+
+  bool fail;
+
+  /// When set, [toggleFavorite] waits here — lets a test observe the
+  /// optimistic frame before the server's answer lands (`tester.tap`
+  /// flushes microtasks, so without a gate the answer arrives first).
+  Completer<void>? gate;
+
+  @override
+  Future<Result<bool>> toggleFavorite(String businessId) async {
+    final pending = gate;
+    if (pending != null) await pending.future;
+    return fail
+        ? FailureResult(const Failure(message: 'تعذّر حفظ القلب'))
+        : Success(true);
+  }
+
+  @override
+  Future<Result<PagedResult<Business>>> listFavorites({
+    int page = 1,
+    int limit = 50,
+  }) async =>
+      Success(PagedResult(items: const <Business>[], total: 0, hasNext: false));
+}
 
 void main() {
   late _MockFavoriteDataSource ds;
@@ -138,6 +179,93 @@ void main() {
 
       expect(result.isFailure, isTrue);
       expect(result.failureOrNull?.message, 'الشبكة متوقفة');
+    });
+  });
+
+  // ───────────────── shared heart state (cross-section sync) ─────────────────
+
+  group('FavoriteButton shared state', () {
+    late _MockTokenStorage storage;
+    late AuthSession session;
+    late _FakeFavoriteRepository repo;
+
+    Future<void> pumpHearts(WidgetTester tester) async {
+      await tester.pumpWidget(ProviderScope(
+        overrides: [
+          favoriteRepositoryProvider.overrideWithValue(repo),
+          authSessionProvider.overrideWith((ref) => session),
+        ],
+        child: const MaterialApp(
+          home: Scaffold(
+            body: Row(
+              children: [
+                FavoriteButton(businessId: 'b1'),
+                FavoriteButton(businessId: 'b1'),
+              ],
+            ),
+          ),
+        ),
+      ));
+    }
+
+    setUp(() async {
+      storage = _MockTokenStorage();
+      when(() => storage.saveTokens(
+            accessToken: any(named: 'accessToken'),
+            refreshToken: any(named: 'refreshToken'),
+          )).thenAnswer((_) async {});
+      when(() => storage.clear()).thenAnswer((_) async {});
+      session = AuthSession(storage);
+      await session.setAuth(accessToken: 'a', refreshToken: 'r');
+      repo = _FakeFavoriteRepository();
+    });
+
+    testWidgets('one tap repaints every card of the same business',
+        (tester) async {
+      repo = _FakeFavoriteRepository()..gate = Completer<void>();
+      await pumpHearts(tester);
+      expect(find.byIcon(Icons.favorite_border_rounded), findsNWidgets(2));
+
+      // The home sections overlap: the same business sits in ✨مميّز AND
+      // 🆕الأحدث — one tap must light BOTH copies at once.
+      await tester.tap(find.byType(IconButton).first);
+      await tester.pump();
+
+      // In flight: optimistic, before the server has answered.
+      expect(find.byIcon(Icons.favorite_rounded), findsNWidgets(2));
+
+      repo.gate!.complete(); // the server confirms
+      await tester.pump();
+      expect(find.byIcon(Icons.favorite_rounded), findsNWidgets(2)); // no flicker
+    });
+
+    testWidgets('a failed toggle rolls every copy back and explains why',
+        (tester) async {
+      repo = _FakeFavoriteRepository(fail: true)..gate = Completer<void>();
+      await pumpHearts(tester);
+
+      await tester.tap(find.byType(IconButton).first);
+      await tester.pump();
+      expect(find.byIcon(Icons.favorite_rounded), findsNWidgets(2)); // optimistic
+
+      repo.gate!.complete(); // the server refuses
+      await tester.pump(); // rollback everywhere
+      await tester.pump(const Duration(milliseconds: 300)); // snackbar enters
+
+      expect(find.byIcon(Icons.favorite_border_rounded), findsNWidgets(2));
+      expect(find.text('تعذّر حفظ القلب'), findsOneWidget);
+    });
+
+    testWidgets('signing out clears every shared heart', (tester) async {
+      await pumpHearts(tester);
+      await tester.tap(find.byType(IconButton).first);
+      await tester.pump();
+      expect(find.byIcon(Icons.favorite_rounded), findsNWidgets(2));
+
+      await session.clear(); // per-account overlay must not leak out
+      await tester.pump();
+
+      expect(find.byIcon(Icons.favorite_border_rounded), findsNWidgets(2));
     });
   });
 }

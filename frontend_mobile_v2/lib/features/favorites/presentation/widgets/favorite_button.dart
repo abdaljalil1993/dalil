@@ -18,7 +18,12 @@ enum FavoriteVariant {
 /// the tap flips instantly, the server's answer is the final word, and
 /// a failure rolls back with a red snackbar. Guests get the sign-in
 /// sheet first and the action resumes after signing in (rule #1).
-class FavoriteButton extends ConsumerStatefulWidget {
+///
+/// State lives in [favoriteStatesProvider], NOT in this widget: the
+/// home sections overlap (the same business appears in ✨مميّز AND
+/// 🆕الأحدث), so one tap must repaint every card of that business —
+/// the shared map does exactly that, instantly and everywhere.
+class FavoriteButton extends ConsumerWidget {
   const FavoriteButton({
     super.key,
     required this.businessId,
@@ -29,50 +34,36 @@ class FavoriteButton extends ConsumerStatefulWidget {
 
   final String businessId;
 
-  /// `business.isFavorite` / `viewer.isFavorite` — the starting paint.
+  /// `business.isFavorite` / `viewer.isFavorite` — the paint used until
+  /// the member first touches a heart for this business.
   final bool initial;
   final FavoriteVariant variant;
   final double size;
 
-  @override
-  ConsumerState<FavoriteButton> createState() => _FavoriteButtonState();
-}
-
-class _FavoriteButtonState extends ConsumerState<FavoriteButton> {
-  late bool _favorite = widget.initial;
-
-  @override
-  void didUpdateWidget(covariant FavoriteButton oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    // Fresh server data arriving (refetch) repaints the heart — unless
-    // only our own optimistic value differs, which we keep until the
-    // toggle resolves.
-    if (oldWidget.initial != widget.initial) {
-      _favorite = widget.initial;
-    }
-  }
-
-  Future<void> _toggle() async {
-    if (!mounted) return;
-    // Captured before the await — a context across an async gap is a
-    // lint (and a real hazard if the screen closed meanwhile).
+  Future<void> _toggle(WidgetRef ref, BuildContext context) async {
+    // Captured before any await — a context/ref across an async gap is
+    // a lint (and a real hazard if the screen closed meanwhile). Both
+    // notifiers are root providers, so they outlive this widget.
     final messenger = ScaffoldMessenger.of(context);
-    final previous = _favorite;
-    setState(() => _favorite = !previous); // optimistic
+    final states = ref.read(favoriteStatesProvider.notifier);
+    final version = ref.read(favoritesVersionProvider.notifier);
 
-    final result = await ref
-        .read(favoriteRepositoryProvider)
-        .toggleFavorite(widget.businessId);
+    final previous = ref.read(favoriteStatesProvider)[businessId] ?? initial;
+    final next = !previous;
 
-    if (!mounted) return;
+    // Optimistic: every card showing this business repaints at once.
+    states.state = {...states.state, businessId: next};
+
+    final result =
+        await ref.read(favoriteRepositoryProvider).toggleFavorite(businessId);
+
     result.when(
       success: (isFavorite) {
-        setState(() => _favorite = isFavorite); // server truth
-        // Every loaded favorites page refetches together.
-        ref.read(favoritesVersionProvider.notifier).state++;
+        states.state = {...states.state, businessId: isFavorite};
+        version.state++; // every loaded favorites page refetches
       },
       onFailure: (failure) {
-        setState(() => _favorite = previous); // rollback
+        states.state = {...states.state, businessId: previous}; // rollback
         messenger.showSnackBar(SnackBar(
           content: Text(failure.message),
           backgroundColor: AppColors.error,
@@ -82,18 +73,21 @@ class _FavoriteButtonState extends ConsumerState<FavoriteButton> {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    // Shared overlay wins over the fetched seed — one tap, all copies.
+    final favorite = ref.watch(favoriteStatesProvider)[businessId] ?? initial;
+
     final heart = Icon(
-      _favorite ? Icons.favorite_rounded : Icons.favorite_border_rounded,
-      size: widget.size,
-      color: _favorite
+      favorite ? Icons.favorite_rounded : Icons.favorite_border_rounded,
+      size: size,
+      color: favorite
           ? AppColors.error
-          : (widget.variant == FavoriteVariant.floating
+          : (variant == FavoriteVariant.floating
               ? const Color(0xFF344054)
               : Theme.of(context).colorScheme.outline),
     );
 
-    final child = widget.variant == FavoriteVariant.floating
+    final child = variant == FavoriteVariant.floating
         ? Container(
             width: 36,
             height: 36,
@@ -113,10 +107,11 @@ class _FavoriteButtonState extends ConsumerState<FavoriteButton> {
         : heart;
 
     return IconButton(
-      onPressed: () => AccessGuard.of(context, ref, action: _toggle),
-      tooltip: _favorite ? 'إزالة من المفضلة' : 'أضف إلى المفضلة',
+      onPressed: () =>
+          AccessGuard.of(context, ref, action: () => _toggle(ref, context)),
+      tooltip: favorite ? 'إزالة من المفضلة' : 'أضف إلى المفضلة',
       padding: EdgeInsets.zero,
-      constraints: widget.variant == FavoriteVariant.floating
+      constraints: variant == FavoriteVariant.floating
           ? const BoxConstraints(minWidth: 36, minHeight: 36)
           : null,
       icon: child,
