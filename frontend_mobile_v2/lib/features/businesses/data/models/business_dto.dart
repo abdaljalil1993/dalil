@@ -24,6 +24,7 @@ class BusinessDto {
   final bool? isFeatured;
   final bool? isVerified;
   final bool? isActive;
+  final bool? isFavorite;
   final bool? isOpenNow;
   final String? status;
   final List<String>? amenities;
@@ -55,6 +56,7 @@ class BusinessDto {
     this.isFeatured,
     this.isVerified,
     this.isActive,
+    this.isFavorite,
     this.isOpenNow,
     this.status,
     this.amenities,
@@ -94,6 +96,12 @@ class BusinessDto {
       isFeatured: json['isFeatured'] as bool? ?? false,
       isVerified: json['isVerified'] as bool? ?? false,
       isActive: json['isActive'] as bool? ?? true,
+      // Lists send a top-level `isFavorite`; the details endpoint nests
+      // it under `viewer` (optional auth). Guests get neither → false.
+      isFavorite: (json['isFavorite'] as bool?) ??
+          ((json['viewer'] as Map<String, dynamic>?)?['isFavorite']
+              as bool?) ??
+          false,
       isOpenNow: json['isOpenNow'] as bool?,
       status: json['status'] as String? ?? 'approved',
       amenities: (json['amenities'] as List<dynamic>?)?.cast<String>(),

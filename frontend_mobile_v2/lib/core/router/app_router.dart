@@ -7,6 +7,7 @@ import '../../features/auth/presentation/pages/forgot_password_screen.dart';
 import '../../features/businesses/presentation/pages/business_details_screen.dart';
 import '../../features/businesses/presentation/pages/add_business_screen.dart';
 import '../../features/businesses/presentation/pages/admin_review_screen.dart';
+import '../../features/favorites/presentation/pages/favorites_screen.dart';
 import '../../features/auth/presentation/pages/login_screen.dart';
 import '../../features/auth/presentation/pages/otp_login_screen.dart';
 import '../../features/auth/presentation/pages/register_screen.dart';
@@ -164,6 +165,13 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         parentNavigatorKey: rootNavigatorKey,
         builder: (context, state) => const AdminReviewScreen(),
       ),
+      // Member's saved businesses — the redirect below sends guests to
+      // sign in first (deep links land straight on the sheet-free path).
+      goAppRoute(
+        path: AppRoutes.favorites,
+        parentNavigatorKey: rootNavigatorKey,
+        builder: (context, state) => const FavoritesScreen(),
+      ),
       goAppRoute(
         path: '/businesses/:slug',
         parentNavigatorKey: rootNavigatorKey,
@@ -195,6 +203,11 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       // answers 403 on its own — this just avoids a dead-end screen.
       if (_isAdminScreen(location) && !session.isAdmin) {
         return AppRoutes.home;
+      }
+
+      // Member-only area (deep link as a guest): sign in first.
+      if (location == AppRoutes.favorites && !session.isAuthenticated) {
+        return AppRoutes.login;
       }
 
       return null;

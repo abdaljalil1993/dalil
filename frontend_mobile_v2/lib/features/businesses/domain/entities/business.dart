@@ -24,6 +24,7 @@ class Business {
   final bool isFeatured;
   final bool isVerified;
   final bool isActive;
+  final bool isFavorite;
   final bool? isOpenNow;
   final String status;
   final List<String> amenities;
@@ -55,6 +56,7 @@ class Business {
     required this.isFeatured,
     required this.isVerified,
     required this.isActive,
+    this.isFavorite = false,
     this.isOpenNow,
     required this.status,
     this.amenities = const [],

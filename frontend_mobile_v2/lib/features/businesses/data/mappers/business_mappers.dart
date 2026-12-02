@@ -27,6 +27,7 @@ extension BusinessDtoMapper on BusinessDto {
       isFeatured: isFeatured ?? false,
       isVerified: isVerified ?? false,
       isActive: isActive ?? true,
+      isFavorite: isFavorite ?? false,
       isOpenNow: isOpenNow,
       status: status ?? 'approved',
       amenities: amenities ?? [],

@@ -8,6 +8,7 @@ import '../../../../core/theme/app_theme.dart';
 import '../../../../core/widgets/app_card.dart';
 import '../../../../core/widgets/category_glyph.dart';
 import '../../../../core/utils/category_icons.dart';
+import '../../../favorites/favorites.dart';
 import '../../domain/entities/business.dart';
 
 class BusinessCard extends ConsumerWidget {
@@ -91,6 +92,18 @@ class BusinessCard extends ConsumerWidget {
                     ),
                   ),
                 ),
+
+              // Favorite — top-end corner (left in RTL), same spot as
+              // the web card. Guests get the sign-in sheet, then it
+              // resumes (rule #1).
+              PositionedDirectional(
+                top: 8,
+                end: 8,
+                child: FavoriteButton(
+                  businessId: business.id,
+                  initial: business.isFavorite,
+                ),
+              ),
             ],
           ),
 

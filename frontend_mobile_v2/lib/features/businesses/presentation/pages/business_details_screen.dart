@@ -11,6 +11,7 @@ import '../../../../core/widgets/skeletons.dart';
 import '../../domain/entities/business.dart';
 import '../../providers/business_providers.dart';
 import '../../providers/contact_actions_provider.dart';
+import '../../../favorites/favorites.dart';
 
 /// Full details for one business — `GET /businesses/{slug}`.
 class BusinessDetailsScreen extends ConsumerWidget {
@@ -83,6 +84,12 @@ class _Details extends ConsumerWidget {
             background: _ParallaxCover(imageUrl: business.coverImage),
           ),
           actions: [
+            // Floating variant: the bar sits on the cover photo, so the
+            // white circle stays visible on any image.
+            FavoriteButton(
+              businessId: business.id,
+              initial: business.isFavorite,
+            ),
             IconButton(
               onPressed: () => _share(context, name),
               icon: const Icon(Icons.share_outlined),

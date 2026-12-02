@@ -8,6 +8,7 @@ import '../../../../core/router/app_router.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/widgets/dalilak_app_bar.dart';
 import '../../../auth/auth.dart';
+import '../../../../core/widgets/access_guard.dart';
 
 /// Tab 4: account — guest prompt vs signed-in profile.
 class AccountScreen extends ConsumerWidget {
@@ -134,6 +135,15 @@ class AccountScreen extends ConsumerWidget {
 
           // ── Links ──
           _SectionLabel(label: 'المزيد', theme: theme),
+          ListTile(
+            contentPadding: EdgeInsets.zero,
+            leading:
+                const Icon(Icons.favorite_border_rounded, color: AppColors.primary),
+            title: const Text('المفضلة'),
+            trailing: const Icon(Icons.chevron_left_rounded),
+            onTap: () => AccessGuard.of(context, ref,
+                action: () async => context.push(AppRoutes.favorites)),
+          ),
           ListTile(
             contentPadding: EdgeInsets.zero,
             leading:
