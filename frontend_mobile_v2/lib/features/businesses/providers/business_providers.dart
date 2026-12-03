@@ -122,3 +122,23 @@ final featuredBusinessesProvider =
     onFailure: (failure) => throw failure,
   );
 });
+
+/// Args of one page of a «see all» browse list (home sections).
+typedef BrowseQuery = ({String? sort, bool featuredOnly, int page});
+
+/// One page of a home section's full list (`GET /businesses` with the
+/// section's filter/sort). autoDispose: a closed list page releases its
+/// payload; «المزيد» adds the next page as its own family entry.
+final browseBusinessesProvider = FutureProvider.autoDispose
+    .family<PagedResult<Business>, BrowseQuery>((ref, query) async {
+  final result = await ref.watch(businessRepositoryProvider).browseBusinesses(
+        sort: query.sort,
+        featuredOnly: query.featuredOnly,
+        page: query.page,
+      );
+
+  return result.when(
+    success: (paged) => paged,
+    onFailure: (failure) => throw failure, // keeps the typed Failure
+  );
+});

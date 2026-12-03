@@ -12,6 +12,7 @@ import '../../../../core/widgets/section_header.dart';
 import '../../../../core/widgets/scroll_reveal.dart';
 import '../../../../core/widgets/skeletons.dart';
 import '../../../../core/widgets/status_views.dart';
+import '../../../businesses/businesses.dart';
 import '../../../catalog/catalog.dart';
 import '../../domain/entities/home_feed.dart';
 import '../../providers/home_providers.dart';
@@ -111,11 +112,10 @@ class HomeScreen extends ConsumerWidget {
                     children: [
                       const SizedBox(height: 24),
                       BusinessSection(
-                        title: '✨ مميّز',
+                        title: BusinessListKind.featured.title,
                         businesses: feed.featured,
-                        onSeeAll: () {
-                          // TODO: Navigate to featured
-                        },
+                        onSeeAll: () => context
+                            .push(AppRoutes.businessList(BusinessListKind.featured)),
                       ),
                     ],
                   ),
@@ -130,11 +130,10 @@ class HomeScreen extends ConsumerWidget {
                     children: [
                       const SizedBox(height: 24),
                       BusinessSection(
-                        title: '⭐ الأعلى تقييماً',
+                        title: BusinessListKind.topRated.title,
                         businesses: feed.topRated,
-                        onSeeAll: () {
-                          // TODO: Navigate to top rated
-                        },
+                        onSeeAll: () => context
+                            .push(AppRoutes.businessList(BusinessListKind.topRated)),
                       ),
                     ],
                   ),
@@ -149,11 +148,10 @@ class HomeScreen extends ConsumerWidget {
                     children: [
                       const SizedBox(height: 24),
                       BusinessSection(
-                        title: '🆕 الأحدث',
+                        title: BusinessListKind.newest.title,
                         businesses: feed.newest,
-                        onSeeAll: () {
-                          // TODO: Navigate to newest
-                        },
+                        onSeeAll: () => context
+                            .push(AppRoutes.businessList(BusinessListKind.newest)),
                       ),
                     ],
                   ),

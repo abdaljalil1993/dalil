@@ -90,6 +90,32 @@ class BusinessRepositoryImpl implements BusinessRepository {
   }
 
   @override
+  Future<Result<PagedResult<Business>>> browseBusinesses({
+    String? sort,
+    bool featuredOnly = false,
+    int page = 1,
+    int limit = 50,
+  }) async {
+    try {
+      final paged = await _remoteDataSource.browseBusinesses(
+        sort: sort,
+        featuredOnly: featuredOnly,
+        page: page,
+        limit: limit,
+      );
+      return Success(PagedResult(
+        items: paged.items.map((dto) => dto.toEntity()).toList(),
+        total: paged.total,
+        hasNext: paged.hasNext,
+      ));
+    } on Failure catch (f) {
+      return FailureResult(f);
+    } catch (e) {
+      return FailureResult(Failure(message: e.toString()));
+    }
+  }
+
+  @override
   Future<Result<void>> createBusiness({
     required String name,
     required int categoryId,

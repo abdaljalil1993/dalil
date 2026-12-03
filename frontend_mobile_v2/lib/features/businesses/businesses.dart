@@ -7,5 +7,6 @@ library;
 
 export 'domain/entities/business.dart';
 export 'providers/business_providers.dart';
+export 'presentation/pages/business_list_screen.dart';
 export 'presentation/state/add_business_controller.dart';
 export 'presentation/widgets/business_card.dart';

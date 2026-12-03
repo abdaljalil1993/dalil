@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../features/account/presentation/pages/account_screen.dart';
 import '../../features/auth/presentation/pages/forgot_password_screen.dart';
 import '../../features/businesses/presentation/pages/business_details_screen.dart';
+import '../../features/businesses/presentation/pages/business_list_screen.dart';
 import '../../features/businesses/presentation/pages/add_business_screen.dart';
 import '../../features/businesses/presentation/pages/admin_review_screen.dart';
 import '../../features/favorites/presentation/pages/favorites_screen.dart';
@@ -43,6 +44,9 @@ class AppRoutes {
   static const notifications = '/notifications';
   static const addBusiness = '/businesses/new';
   static const adminBusinesses = '/admin/businesses';
+
+  /// Full list behind a home section's «عرض الكل» — `/list/{kind}`.
+  static String businessList(BusinessListKind kind) => '/list/${kind.name}';
 
   // v2.1 quick services
   static const offers = '/offers';
@@ -171,6 +175,19 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         path: AppRoutes.favorites,
         parentNavigatorKey: rootNavigatorKey,
         builder: (context, state) => const FavoritesScreen(),
+      ),
+      // Home sections' «عرض الكل» — full-screen list; an unknown kind
+      // bounces home instead of showing the wrong list.
+      goAppRoute(
+        path: '/list/:kind',
+        parentNavigatorKey: rootNavigatorKey,
+        redirect: (context, state) =>
+            BusinessListKind.parse(state.pathParameters['kind']) == null
+                ? AppRoutes.home
+                : null,
+        builder: (context, state) => BusinessListScreen(
+          kind: BusinessListKind.parse(state.pathParameters['kind'])!,
+        ),
       ),
       goAppRoute(
         path: '/businesses/:slug',

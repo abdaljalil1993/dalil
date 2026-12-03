@@ -107,6 +107,32 @@ class BusinessRemoteDataSource {
     );
   }
 
+  /// `GET /businesses` — one page of the approved browse list: the full
+  /// version of a home section behind its «عرض الكل». [sort] passes
+  /// through [_apiSort] like every other call site.
+  Future<Paged<BusinessDto>> browseBusinesses({
+    String? sort,
+    bool featuredOnly = false,
+    int page = 1,
+    int limit = 50,
+  }) async {
+    final result = await _api.getPaged<BusinessDto>(
+      ApiEndpoints.businesses,
+      query: {
+        if (_apiSort(sort) != null) 'sort': _apiSort(sort),
+        if (featuredOnly) 'featured': 'true',
+        'page': page,
+        'limit': limit,
+      },
+      parse: (raw) => BusinessDto.fromJson(raw as Map<String, dynamic>),
+    );
+
+    return result.when(
+      success: (paged) => paged,
+      onFailure: (failure) => throw failure, // keep the typed Failure
+    );
+  }
+
   /// `POST /businesses` — submit for review. The server answers 422 with
   /// `errors[]`; the typed [Failure] (with `fieldErrors`) is rethrown so
   /// the form can bind each message to its field (handoff rule #4).

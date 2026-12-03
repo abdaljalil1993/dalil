@@ -26,6 +26,16 @@ abstract class BusinessRepository {
 
   Future<Result<List<Business>>> getFeaturedBusinesses(int cityId);
 
+  /// One page of the approved browse list (`GET /businesses`) — the full
+  /// version of a home section behind its «عرض الكل».
+  /// [sort]: `relevance|rating|reviews|newest|distance|name|popular`.
+  Future<Result<PagedResult<Business>>> browseBusinesses({
+    String? sort,
+    bool featuredOnly = false,
+    int page = 1,
+    int limit = 50,
+  });
+
   /// Submit a new business for review (`POST /businesses`).
   /// `isOwner: true` links it to the submitter; `false` makes it a
   /// suggestion. Empty strings are normalized to null upstream.
