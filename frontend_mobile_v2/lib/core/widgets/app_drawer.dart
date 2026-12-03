@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:share_plus/share_plus.dart';
 
 import '../../features/catalog/catalog.dart';
+import '../../features/notifications/notifications.dart';
 import '../di/providers.dart';
 import 'access_guard.dart';
 import '../router/app_router.dart';
@@ -116,7 +117,12 @@ class AppDrawer extends ConsumerWidget {
           _DrawerItem(
             icon: Icons.notifications_none_rounded,
             label: 'الإشعارات',
-            onTap: () => todo('الإشعارات قريباً'),
+            trailing: const UnreadCountBadge(),
+            onTap: () {
+              close();
+              AccessGuard.of(context, ref,
+                  action: () async => context.push(AppRoutes.notifications));
+            },
           ),
           _DrawerItem(
             icon: Icons.share_outlined,

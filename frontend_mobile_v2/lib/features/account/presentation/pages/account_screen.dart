@@ -150,9 +150,8 @@ class AccountScreen extends ConsumerWidget {
                 const Icon(Icons.notifications_none_rounded, color: AppColors.primary),
             title: const Text('الإشعارات'),
             trailing: const Icon(Icons.chevron_left_rounded),
-            onTap: () => ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(content: Text('الإشعارات — قريباً')),
-            ),
+            onTap: () => AccessGuard.of(context, ref,
+                action: () async => context.push(AppRoutes.notifications)),
           ),
           ListTile(
             contentPadding: EdgeInsets.zero,

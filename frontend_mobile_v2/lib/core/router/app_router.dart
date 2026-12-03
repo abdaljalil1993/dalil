@@ -15,6 +15,7 @@ import '../../features/auth/presentation/pages/register_screen.dart';
 import '../../features/catalog/presentation/pages/categories_screen.dart';
 import '../../features/catalog/presentation/pages/category_details_screen.dart';
 import '../../features/home/presentation/pages/home_screen.dart';
+import '../../features/notifications/presentation/pages/notifications_screen.dart';
 import '../../features/search/presentation/pages/search_screen.dart';
 import '../../features/services/presentation/pages/emergency_screen.dart';
 import '../../features/services/presentation/pages/offers_screen.dart';
@@ -176,6 +177,12 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         parentNavigatorKey: rootNavigatorKey,
         builder: (context, state) => const FavoritesScreen(),
       ),
+      // Member's notifications — same guest rule as favorites.
+      goAppRoute(
+        path: AppRoutes.notifications,
+        parentNavigatorKey: rootNavigatorKey,
+        builder: (context, state) => const NotificationsScreen(),
+      ),
       // Home sections' «عرض الكل» — full-screen list; an unknown kind
       // bounces home instead of showing the wrong list.
       goAppRoute(
@@ -222,8 +229,10 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         return AppRoutes.home;
       }
 
-      // Member-only area (deep link as a guest): sign in first.
-      if (location == AppRoutes.favorites && !session.isAuthenticated) {
+      // Member-only areas (deep links as a guest): sign in first.
+      if ((location == AppRoutes.favorites ||
+              location == AppRoutes.notifications) &&
+          !session.isAuthenticated) {
         return AppRoutes.login;
       }
 

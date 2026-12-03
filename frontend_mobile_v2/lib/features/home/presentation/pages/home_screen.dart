@@ -7,6 +7,7 @@ import '../../../../core/prefs/prefs_providers.dart';
 import '../../../../core/router/app_router.dart';
 import '../../../../core/theme/app_motion.dart';
 import '../../../../core/theme/app_theme.dart';
+import '../../../../core/widgets/access_guard.dart';
 import '../../../../core/widgets/dalilak_app_bar.dart';
 import '../../../../core/widgets/section_header.dart';
 import '../../../../core/widgets/scroll_reveal.dart';
@@ -14,6 +15,7 @@ import '../../../../core/widgets/skeletons.dart';
 import '../../../../core/widgets/status_views.dart';
 import '../../../businesses/businesses.dart';
 import '../../../catalog/catalog.dart';
+import '../../../notifications/notifications.dart';
 import '../../domain/entities/home_feed.dart';
 import '../../providers/home_providers.dart';
 import '../widgets/ad_carousel.dart';
@@ -33,10 +35,9 @@ class HomeScreen extends ConsumerWidget {
       appBar: DalilakAppBar(
         actions: [
           IconButton(
-            onPressed: () {
-              // TODO: Navigate to notifications
-            },
-            icon: const Icon(Icons.notifications_none_rounded),
+            onPressed: () => AccessGuard.of(context, ref,
+                action: () async => context.push(AppRoutes.notifications)),
+            icon: const NotificationsBell(),
             tooltip: 'الإشعارات',
           ),
           const _CityButton(),
